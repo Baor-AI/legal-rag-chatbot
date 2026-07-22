@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+*.exe
+Activate.ps1
+activate
+activate.bat
+deactivate.bat
+pyvenv.cfg
+
+# Data & model artifacts (không commit — quá lớn, tự tạo lại bằng crawler.py)
+data/*
+!data/.gitkeep
+outputs/*
+!outputs/.gitkeep
+*.index
+*.faiss
+*.bin
+*.pt
+*.safetensors
+
+# Jupyter / Colab
+.ipynb_checkpoints/
+*.ipynb
+
+# Node (nếu build demo jsx thành app)
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
