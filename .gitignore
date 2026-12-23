@@ -31,6 +31,7 @@ outputs/*
 # Jupyter / Colab
 .ipynb_checkpoints/
 *.ipynb
+!notebooks/*.ipynb
 
 # Node (nếu build demo jsx thành app)
 node_modules/
