@@ -1,10 +1,13 @@
-torch
-transformers
-sentence-transformers
-faiss-cpu
+torch>=2.2
+transformers>=4.56
+sentence-transformers>=5.0
+accelerate>=1.1
+bitsandbytes>=0.43        # nén 4-bit khi có GPU NVIDIA
+numpy
 rank_bm25
-pydantic
+pydantic>=2
 tqdm
 requests
 beautifulsoup4
 lxml
+pytest                    # chỉ để chạy test

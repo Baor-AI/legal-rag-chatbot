@@ -68,44 +68,26 @@ Câu hỏi pháp lý
 
 > F2 = (5 × P × R) / (4P + R)  →  **Recall quan trọng gấp đôi Precision**
 
-### Tăng Recall (quan trọng nhất):
-1. **Mở rộng query**: Viết lại câu hỏi thành nhiều phiên bản (query expansion)
-2. **Tăng top_k**: Lấy nhiều ứng viên hơn trước khi rerank
-3. **Multi-granularity chunking**: Chunk theo điều + theo khoản
-4. **Đồng nghĩa pháp lý**: "DNNVV" = "doanh nghiệp nhỏ và vừa" = "SME"
+### Đã làm
+1. **Tách đoạn theo khoản** cho điều dài hơn 1.500 ký tự, lặp lại tên điều ở mỗi đoạn
+2. **BM25 theo âm tiết + bigram**, có tên văn bản, bỏ dấu câu, mở rộng viết tắt ("DNNVV", "TNDN", "HĐLĐ"...)
+3. **Prompt đúng chuẩn cho từng họ embedding** (E5-instruct khác E5 thường và BGE)
+4. **Cross-encoder rerank** trên hợp của hai danh sách
+5. **Trích dẫn theo tên luật**: "Điều 4 Bộ luật Lao động" không còn khớp nhầm Điều 4 của luật khác
 
-### Tăng Precision:
-1. **Reranker cross-encoder** chất lượng cao
-2. **Threshold lọc**: Bỏ điều luật có score thấp hơn ngưỡng
-3. **Prompt engineering**: Yêu cầu LLM chỉ trích dẫn điều liên quan nhất
+### Có thể làm tiếp
+1. **Query expansion**: dùng LLM viết lại câu hỏi đời thường thành thuật ngữ luật
+2. **Ngưỡng điểm rerank** để bỏ điều ít liên quan (tăng precision)
+3. **Văn bản hợp nhất** để nội dung điều luật phản ánh các lần sửa đổi
 
 ---
 
 ## Cách Thu Thập Corpus
 
-```python
-# Gợi ý script crawl từ vbpl.vn
-import requests
-from bs4 import BeautifulSoup
+`src/crawler.py` lấy văn bản từ dataset [`th1nhng0/vietnamese-legal-documents`](https://huggingface.co/datasets/th1nhng0/vietnamese-legal-documents) (CC BY 4.0, bản sao có cấu trúc của vbpl.vn) qua API lọc theo số hiệu, nên chỉ tải vài MB thay vì cả dataset. Không crawl thẳng vbpl.vn vì các URL cũ của cổng này không còn hoạt động.
 
-def crawl_law(law_url: str) -> list[dict]:
-    """Crawl một văn bản pháp luật từ vbpl.vn"""
-    resp = requests.get(law_url, headers={"User-Agent": "Mozilla/5.0"})
-    soup = BeautifulSoup(resp.text, "html.parser")
-
-    articles = []
-    for article_tag in soup.find_all("div", class_="toanvan"):
-        # Tìm số điều "Điều X"
-        dieu_match = re.search(r"Điều\s+\d+\w*\.", article_tag.get_text())
-        if dieu_match:
-            articles.append({
-                "law_id":    law_id,     # Từ URL hoặc metadata
-                "law_name":  law_name,   # Từ tiêu đề trang
-                "article_no": dieu_match.group(0).rstrip("."),
-                "content":   article_tag.get_text(strip=True),
-            })
-    return articles
-```
+- **Tách điều**: theo dòng "Điều N" có số tăng dần. Điều của luật khác được trích trong luật sửa đổi nằm nguyên trong điều sửa đổi, không bị tách nhầm.
+- **Hiệu lực**: mỗi điều mang trường `status`. Văn bản hết hiệu lực toàn bộ bị loại khi tìm kiếm, trừ khi dùng `--include-expired`. Những chỗ cổng ghi sai được sửa trong `STATUS_OVERRIDES`, kèm căn cứ.
 
 ---
 
