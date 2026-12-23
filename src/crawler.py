@@ -78,6 +78,23 @@ TARGET_LAWS: list[LawTarget] = [
     LawTarget("48/2024/QH15", "Luật 48/2024/QH15 Luật Thuế giá trị gia tăng"),
     LawTarget("149/2025/QH15", "Luật 149/2025/QH15 Luật sửa đổi bổ sung một số điều của Luật Thuế giá trị gia tăng"),
     LawTarget("41/2024/QH15", "Luật 41/2024/QH15 Luật Bảo hiểm xã hội"),
+    # Ngân hàng, tín dụng, thanh toán, phòng chống rửa tiền
+    LawTarget("32/2024/QH15", "Luật 32/2024/QH15 Luật Các tổ chức tín dụng"),
+    LawTarget("96/2025/QH15", "Luật 96/2025/QH15 Luật sửa đổi bổ sung một số điều của Luật Các tổ chức tín dụng"),
+    LawTarget("46/2010/QH12", "Luật 46/2010/QH12 Luật Ngân hàng Nhà nước Việt Nam"),
+    LawTarget("14/2022/QH15", "Luật 14/2022/QH15 Luật Phòng, chống rửa tiền"),
+    LawTarget("19/2023/NĐ-CP", "Nghị định 19/2023/NĐ-CP Quy định chi tiết một số điều của Luật Phòng, chống rửa tiền"),
+    LawTarget("27/2025/TT-NHNN", "Thông tư 27/2025/TT-NHNN Hướng dẫn thực hiện một số điều của Luật Phòng, chống rửa tiền"),
+    LawTarget("111/2025/QH15", "Luật 111/2025/QH15 Luật Bảo hiểm tiền gửi"),
+    LawTarget("91/2025/QH15", "Luật 91/2025/QH15 Luật Bảo vệ dữ liệu cá nhân"),
+    LawTarget("52/2024/NĐ-CP", "Nghị định 52/2024/NĐ-CP Quy định về thanh toán không dùng tiền mặt"),
+    LawTarget("21/2021/NĐ-CP", "Nghị định 21/2021/NĐ-CP Quy định thi hành Bộ luật Dân sự về bảo đảm thực hiện nghĩa vụ"),
+    LawTarget("39/2016/TT-NHNN", "Thông tư 39/2016/TT-NHNN Quy định về hoạt động cho vay của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài đối với khách hàng"),
+    LawTarget("06/2023/TT-NHNN", "Thông tư 06/2023/TT-NHNN Sửa đổi, bổ sung một số điều của Thông tư 39/2016/TT-NHNN về hoạt động cho vay"),
+    LawTarget("43/2016/TT-NHNN", "Thông tư 43/2016/TT-NHNN Quy định cho vay tiêu dùng của công ty tài chính"),
+    LawTarget("17/2024/TT-NHNN", "Thông tư 17/2024/TT-NHNN Quy định việc mở và sử dụng tài khoản thanh toán"),
+    LawTarget("18/2024/TT-NHNN", "Thông tư 18/2024/TT-NHNN Quy định về hoạt động thẻ ngân hàng"),
+    LawTarget("48/2018/TT-NHNN", "Thông tư 48/2018/TT-NHNN Quy định về tiền gửi tiết kiệm"),
 ]
 
 # Tình trạng hiệu lực trên vbpl.vn bị sai so với chính văn bản luật.
@@ -89,6 +106,8 @@ STATUS_OVERRIDES = {
     # Khoản 2 Điều 54 Luật 74/2025/QH15 chỉ bãi bỏ Luật Việc làm 38/2013/QH13;
     # Luật BHXH 2024 chỉ được nhắc tới. Cổng ghi nhầm là "hết hiệu lực toàn bộ".
     "41/2024/QH15": "Còn hiệu lực",
+    # Nghị định có hiệu lực từ 01/7/2024 (điều khoản thi hành); cổng chưa cập nhật.
+    "52/2024/NĐ-CP": "Còn hiệu lực",
 }
 
 

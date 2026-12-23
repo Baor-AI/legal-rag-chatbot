@@ -37,10 +37,12 @@ CFG = {
     "gen_model":    "Qwen/Qwen2.5-7B-Instruct",
     "top_k_bm25":   30,
     "top_k_dense":  30,
+    "rerank_candidates": 20,    # số đoạn đầu danh sách RRF đưa qua cross-encoder
     "top_k_rerank": 8,          # số ĐIỀU LUẬT (không phải số đoạn) đưa vào LLM
     "max_chunks":   12,         # trần số đoạn, để một điều rất dài không làm tràn context
     "chunk_chars":  1500,       # điều dài hơn ngưỡng này được tách theo khoản
     "max_new_tokens": 768,
+    "min_score":    0.5,        # ngưỡng từ chối khi có reranker, chọn bằng evaluate_agent.py
     "corpus_path":  ROOT / "data/corpus.json",
     "test_path":    ROOT / "data/test_questions.json",
     "index_dir":    ROOT / "data/index",
@@ -181,6 +183,11 @@ ABBREVIATIONS = {
     "tnhh":  "trách nhiệm hữu hạn",
     "đkdn":  "đăng ký doanh nghiệp",
     "shtt":  "sở hữu trí tuệ",
+    "nhnn":  "ngân hàng nhà nước",
+    "tctd":  "tổ chức tín dụng",
+    "tktt":  "tài khoản thanh toán",
+    "bhtg":  "bảo hiểm tiền gửi",
+    "tsbđ":  "tài sản bảo đảm",
 }
 
 
@@ -265,14 +272,14 @@ def hybrid_fusion(*result_lists, k: int = 60) -> list[Article]:
     return [by_uid[u] for u in sorted(scores, key=scores.__getitem__, reverse=True)]
 
 
-def rerank(query, candidates, reranker) -> list[Article]:
+def rerank(query, candidates, reranker) -> list[tuple[Article, float]]:
     if not candidates:
         return []
     scores = reranker.predict(
         [(query, a.search_text) for a in candidates], show_progress_bar=False
     )
     order = np.argsort(-np.asarray(scores), kind="stable")
-    return [candidates[i] for i in order]
+    return [(candidates[i], float(scores[i])) for i in order]
 
 
 def take_articles(chunks: list[Article], top_k: int, max_chunks: int = 12) -> list[Article]:
@@ -303,31 +310,47 @@ class Retriever:
         device = "cuda" if torch.cuda.is_available() else "cpu"
         self.embed_model = SentenceTransformer(cfg["embed_model"], device=device)
         self.embed_model.max_seq_length = 512
-        if device == "cuda":
+        # GTX 16xx tính fp16 chậm hơn fp32 khoảng 4 lần (đo trên GTX 1650), nên
+        # việc nặng chạy fp32. Embedding câu hỏi thì ngắn, luôn fp16 cho đỡ VRAM.
+        fast_half = device == "cuda" and "GTX 16" not in torch.cuda.get_device_name(0)
+        if fast_half:
             self.embed_model.half()
         self.embeddings = build_embeddings(
             self.chunks, self.embed_model, cfg["embed_model"], cfg["index_dir"])
+        if device == "cuda":
+            self.embed_model.half()
+            torch.cuda.empty_cache()
         if use_reranker:
             self.reranker = CrossEncoder(cfg["rerank_model"], device=device, max_length=512)
-            if device == "cuda":
+            if fast_half:
                 self.reranker.model.half()
 
     def search(self, question: str, top_k: int | None = None) -> list[Article]:
+        return self.search_scored(question, top_k)[0]
+
+    def search_scored(self, question: str, top_k: int | None = None,
+                      ) -> tuple[list[Article], float | None]:
+        """
+        Kèm điểm rerank cao nhất (0–1), dùng để biết corpus có trả lời được
+        không. None khi không có reranker: điểm BM25/RRF không so được giữa
+        các câu hỏi.
+        """
         c = self.cfg
         lists = [search_bm25(question, self.bm25, self.chunks, c["top_k_bm25"])]
         if self.embeddings is not None:
             lists.append(search_dense(question, self.embeddings, self.chunks, self.embed_model,
                                       c["embed_model"], c["top_k_dense"]))
-        ranked = hybrid_fusion(*lists)
+        ranked, best = hybrid_fusion(*lists), None
         if self.reranker is not None:
-            ranked = rerank(question, ranked, self.reranker)
-        return take_articles(ranked, top_k or c["top_k_rerank"], c["max_chunks"])
+            scored = rerank(question, ranked[:c["rerank_candidates"]], self.reranker)
+            ranked, best = [a for a, _ in scored], scored[0][1] if scored else 0.0
+        return take_articles(ranked, top_k or c["top_k_rerank"], c["max_chunks"]), best
 
 
 # ──────────────────────────────────────────────
 #  5. Sinh câu trả lời
 # ──────────────────────────────────────────────
-SYSTEM_PROMPT = "Bạn là trợ lý pháp lý AI cho doanh nghiệp nhỏ và vừa Việt Nam."
+SYSTEM_PROMPT = "Bạn là trợ lý pháp lý AI cho doanh nghiệp và khách hàng ngân hàng tại Việt Nam."
 
 ANSWER_TEMPLATE = """Dựa CHÍNH XÁC vào các điều luật dưới đây, hãy trả lời câu hỏi pháp lý.
 
@@ -362,6 +385,35 @@ def build_context(chunks: list[Article]) -> str:
     return "\n\n".join(blocks)
 
 
+def build_messages(question: str, chunks: list[Article]) -> list[dict]:
+    return [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": ANSWER_TEMPLATE.format(
+            context=build_context(chunks), question=question)},
+    ]
+
+
+class RemoteGenerator:
+    """LLM sau một API kiểu OpenAI: vLLM, Ollama, llama.cpp... chạy nội bộ."""
+
+    def __init__(self, base_url: str, model: str, api_key: str = "", timeout: float = 60):
+        self.url = base_url.rstrip("/") + "/chat/completions"
+        self.model, self.timeout = model, timeout
+        self.headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+
+    def chat(self, messages: list[dict], max_new_tokens: int) -> str:
+        import requests
+
+        r = requests.post(self.url, headers=self.headers, timeout=self.timeout, json={
+            "model": self.model, "messages": messages,
+            "max_tokens": max_new_tokens, "temperature": 0})
+        r.raise_for_status()
+        return r.json()["choices"][0]["message"]["content"].strip()
+
+    def answer(self, question: str, chunks: list[Article], max_new_tokens: int) -> str:
+        return self.chat(build_messages(question, chunks), max_new_tokens)
+
+
 class Generator:
     def __init__(self, model_name: str):
         import importlib.util
@@ -385,11 +437,9 @@ class Generator:
         self.model = AutoModelForCausalLM.from_pretrained(model_name, **kwargs).eval()
 
     def answer(self, question: str, chunks: list[Article], max_new_tokens: int) -> str:
-        messages = [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": ANSWER_TEMPLATE.format(
-                context=build_context(chunks), question=question)},
-        ]
+        return self.chat(build_messages(question, chunks), max_new_tokens)
+
+    def chat(self, messages: list[dict], max_new_tokens: int) -> str:
         text = self.tokenizer.apply_chat_template(
             messages, tokenize=False, add_generation_prompt=True)
         inputs = self.tokenizer(text, return_tensors="pt").to(self.model.device)
@@ -418,9 +468,7 @@ def _law_position(text: str, art: Article) -> int:
     return min(hits) if hits else -1
 
 
-def extract_articles_from_answer(
-    answer: str, retrieved: list[Article],
-) -> tuple[list[str], list[str]]:
+def cited_articles(answer: str, retrieved: list[Article]) -> list[Article]:
     """
     Khớp "Điều X" trong câu trả lời với các điều đã truy hồi.
 
@@ -453,7 +501,31 @@ def extract_articles_from_answer(
                         break
             cited.update(a.article_id for a in cands)
 
-    matched = [a for a in arts if a.article_id in cited] or arts[:3]
+    return [a for a in arts if a.article_id in cited]
+
+
+LAW_ID_RE = re.compile(r"\b\d+/\d{4}/[a-zđ]+\d*(?:-[a-zđ]+)*", re.IGNORECASE)
+
+
+def unsupported_mentions(answer: str, retrieved: list[Article]) -> list[str]:
+    """Các "Điều X" và số hiệu văn bản trong câu trả lời mà ngữ cảnh đưa cho LLM không có."""
+    def mentions(text: str) -> tuple[set[str], set[str]]:
+        text = re.sub(r"\s+", " ", nfc(text)).lower()
+        return ({n for m in MENTION_RE.finditer(text) for n in re.findall(_NUM, m[1])},
+                set(LAW_ID_RE.findall(text)))
+
+    known_nums, known_laws = mentions(build_context(retrieved))
+    nums, laws = mentions(answer)
+    return sorted(f"Điều {n}" for n in nums - known_nums) + sorted(
+        x.upper() for x in laws - known_laws)
+
+
+def extract_articles_from_answer(
+    answer: str, retrieved: list[Article],
+) -> tuple[list[str], list[str]]:
+    """Theo format nộp bài; câu trả lời không trích dẫn gì thì lấy 3 điều đầu bảng."""
+    matched = cited_articles(answer, retrieved) \
+        or list({a.article_id: a for a in retrieved}.values())[:3]
     return sorted({a.doc_id for a in matched}), [a.article_id for a in matched]
 
 
