@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from agent import REFUSAL, BankingAgent, route_by_llm  # noqa: E402
 from api import create_app  # noqa: E402
-from evaluate_agent import check_routing, choose_threshold  # noqa: E402
+from evaluate_agent import check_generation, check_routing, choose_threshold  # noqa: E402
 from legal_pipeline import ROOT, Article  # noqa: E402
 
 VAY = Article(law_id="39/2016/TT-NHNN", law_name="Thông tư 39/2016/TT-NHNN Cho vay",
@@ -111,6 +111,17 @@ def test_eval_cases_do_not_regress():
     cases = json.loads((ROOT / "eval/agent_cases.json").read_text(encoding="utf-8"))["routing"]
     routed, parsed, loans = check_routing(cases)
     assert (routed, parsed) == (len(cases), loans)
+
+
+def test_generation_report_counts_and_saves(tmp_path):
+    gold = [{"question": "Điều kiện vay?", "relevant_articles": [VAY.article_id]},
+            {"question": "Phí trả trước hạn?", "relevant_articles": [PHI.article_id]}]
+    path = tmp_path / "out" / "a.json"
+    got = check_generation(agent("Theo Điều 7."), gold, path)
+    assert (got["answered"], got["cited_correct"], got["refused"]) == (2, 1, 0)
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert [r["cited_correct"] for r in saved] == [True, False]
+    assert check_generation(agent("Theo Điều 7.", score=0.1), gold)["refused"] == 2
 
 
 def test_threshold_separates_two_groups():

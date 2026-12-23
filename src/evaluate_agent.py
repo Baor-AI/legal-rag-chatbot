@@ -16,6 +16,7 @@ import json
 import sys
 from collections import Counter
 from decimal import Decimal
+from pathlib import Path
 
 from agent import BankingAgent, route_by_rules
 from finance import parse_loan
@@ -60,19 +61,36 @@ def choose_threshold(pos: list[float], neg: list[float]) -> float:
     return max(mids, key=lambda t: sum(rates(pos, neg, t)))
 
 
-def check_generation(agent: BankingAgent, gold: list[dict]):
-    """Bao nhiêu câu LLM qua được bước verify, và trích có trúng điều đúng không."""
-    outcomes, hits, ms = Counter(), 0, []
+def check_generation(agent: BankingAgent, gold: list[dict], out_path: Path | None = None) -> dict:
+    """
+    Bao nhiêu câu LLM qua được bước verify, và trích có trúng điều đúng không.
+    Từng câu trả lời được ghi ra out_path để người đọc lại: trích đúng điều chưa
+    chắc đã diễn giải đúng.
+    """
+    outcomes, hits, ms, rows = Counter(), 0, [], []
     for g in gold:
         out = agent.ask(g["question"])
+        hit = bool({c.article_id for c in out.citations} & set(g["relevant_articles"]))
         outcomes[out.outcome] += 1
-        ms.append(out.timings_ms.get("generate", 0))
         if out.outcome == "answered":
-            hits += bool({c.article_id for c in out.citations} & set(g["relevant_articles"]))
+            hits += hit
+            ms.append(out.timings_ms.get("generate", 0))
+        rows.append({"question": g["question"], "outcome": out.outcome, "score": out.score,
+                     "cited_correct": hit, "expected": g["relevant_articles"],
+                     "cited": [c.article_id for c in out.citations],
+                     "answer": out.answer, "warnings": out.warnings})
         print(f"  [{out.outcome}] {g['question']}  " + " ".join(
             w for w in out.warnings if w.startswith("Đã bỏ")), flush=True)
-    print(f"{len(gold)} câu: {dict(outcomes)} | trích trúng điều đúng {hits}/{outcomes['answered']} "
-          f"câu LLM trả lời | trung vị {sorted(ms)[len(ms) // 2]} ms/câu")
+        if out_path:            # ghi sau mỗi câu, bị ngắt giữa chừng vẫn còn kết quả
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    summary = {"questions": len(gold), "answered": outcomes["answered"], "cited_correct": hits,
+               "blocked": outcomes["extractive"], "refused": outcomes["refused"],
+               "median_ms": sorted(ms)[len(ms) // 2] if ms else None}
+    print(f"{len(gold)} câu: trả lời {summary['answered']} (trích trúng điều đúng {hits}), "
+          f"bị kiểm tra chặn {summary['blocked']}, từ chối {summary['refused']} | "
+          f"trung vị {summary['median_ms']} ms/câu")
+    return summary
 
 
 def main(argv=None):
@@ -84,6 +102,7 @@ def main(argv=None):
     ap.add_argument("--generate", metavar="URL", help="API kiểu OpenAI")
     ap.add_argument("--llm", default=CFG["gen_model"])
     ap.add_argument("--no-rerank", action="store_true")
+    ap.add_argument("--out", type=Path, help="Lưu câu trả lời của --generate ra file JSON")
     ap.add_argument("--limit", type=int, help="Chỉ chạy N câu đầu của --generate")
     ap.add_argument("--embed-model", default="BAAI/bge-m3")
     args = ap.parse_args(argv)
@@ -98,7 +117,9 @@ def main(argv=None):
                   use_reranker=args.refusal or not args.no_rerank)
     if args.generate:
         llm = RemoteGenerator(args.generate, args.llm, timeout=180)
-        check_generation(BankingAgent(r, llm), read("banking_gold.json")[:args.limit])
+        # Không có reranker thì score là None và ngưỡng tự bị bỏ qua
+        check_generation(BankingAgent(r, llm, min_score=CFG["min_score"]),
+                         read("banking_gold.json")[:args.limit], args.out)
     if not args.refusal:
         return
 

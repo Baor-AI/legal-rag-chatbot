@@ -4,6 +4,5 @@ transformers>=4.56
 sentence-transformers>=5.0
 accelerate>=1.1
 bitsandbytes>=0.43        # nén 4-bit khi có GPU NVIDIA
-tqdm
 scipy>=1.13                # bản cũ không chạy với numpy 2
 scikit-learn>=1.5

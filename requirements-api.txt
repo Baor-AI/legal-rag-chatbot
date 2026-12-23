@@ -7,3 +7,4 @@ numpy
 rank_bm25
 pydantic>=2
 requests
+tqdm
