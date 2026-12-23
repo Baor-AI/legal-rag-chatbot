@@ -135,7 +135,21 @@ python -m pytest
 
 Ngưỡng nghiêng về an toàn: 6/36 câu ngân hàng bị từ chối nhầm, chủ yếu là câu hỏi đời thường khác xa lời văn luật. Hạ `MIN_SCORE` nếu muốn trả lời nhiều hơn.
 
-**LLM trả lời** (`qwen2.5:1.5b` qua Ollama, 36 câu ngân hàng, tìm kiếm đầy đủ): 6 câu bị từ chối do điểm thấp, 4 câu bị bước kiểm tra chặn, 26 câu được trả lời, trong đó 19 câu trích trúng điều đúng. Đọc lại thì một số câu còn diễn giải sai luật, nên **không dùng model 1.5B cho người dùng thật**. Khi chưa có model lớn hơn, để trống `LLM_BASE_URL` để API trả nguyên văn điều luật. Qwen2.5-7B chưa được đo.
+**LLM trả lời** 36 câu ngân hàng, tìm kiếm đầy đủ, cùng điều kiện trên Colab T4 (`notebooks/evaluate_qwen_7b.ipynb`):
+
+| Model (Ollama) | Được trả lời | Trích trúng điều đúng | Bị bước kiểm tra chặn | Từ chối do điểm thấp |
+|---|---|---|---|---|
+| `qwen2.5:1.5b` | 27 | 18/27 (67%) | 3 | 6 |
+| `qwen2.5:7b` | 30 | **29/30 (97%)** | 0 | 6 |
+
+"Trích trúng" nghĩa là có ít nhất một điều đúng trong các điều được trích, **không có nghĩa là nội dung đúng**. Đọc sơ bộ 30 câu của bản 7B và đối chiếu với luật, có 5 câu sai rõ dù trích trúng điều:
+
+- Giới hạn cho vay một khách hàng: lấy mức 15% của tổ chức tín dụng phi ngân hàng thay cho mức của ngân hàng thương mại (13% trong năm 2026).
+- Mang tiền mặt qua cửa khẩu: áp mức 400 triệu đồng của kim khí quý, đá quý cho tiền mặt.
+- Phí trả nợ trước hạn, thu hồi nợ trước hạn: nói luật không quy định, trong khi điều được trích có quy định.
+- Giấy tờ vay vốn: lẫn hồ sơ khách hàng nộp với hồ sơ ngân hàng lưu giữ.
+
+Vì vậy câu trả lời của LLM vẫn cần người kiểm tra, nhất là các con số. Để trống `LLM_BASE_URL` thì API trả nguyên văn điều luật.
 
 **Tốc độ** trên GTX 1650 4GB: rerank 20 đoạn mất khoảng 4,5 giây mỗi câu; chế độ BM25 dưới 0,1 giây. Dòng GTX 16xx tính fp16 chậm hơn fp32 khoảng 4 lần nên code tự chuyển reranker sang fp32.
 
