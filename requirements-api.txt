@@ -1,0 +1,9 @@
+# Chạy API ở chế độ BM25: không cần torch hay GPU.
+# Chế độ hybrid cần thêm requirements.txt.
+fastapi>=0.115
+uvicorn>=0.30
+langgraph>=1.0
+numpy
+rank_bm25
+pydantic>=2
+requests

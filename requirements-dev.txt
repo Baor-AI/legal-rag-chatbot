@@ -1,0 +1,5 @@
+-r requirements-api.txt
+beautifulsoup4
+lxml
+httpx
+pytest

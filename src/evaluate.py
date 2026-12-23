@@ -3,6 +3,7 @@
 =================
   python src/evaluate.py --bm25-only          # Đo retrieval, không cần GPU
   python src/evaluate.py                      # Đo retrieval đầy đủ (dense + rerank)
+  python src/evaluate.py --ablation           # So BM25 / hybrid / hybrid + rerank
   python src/evaluate.py --results outputs/results.json   # Chấm file kết quả (P/R/F2)
 
 Bộ câu hỏi mặc định: eval/gold.json. Có thể thay bằng --gold; mỗi phần tử cần
@@ -10,8 +11,10 @@ id, question và relevant_articles.
 """
 
 import argparse
+import copy
 import json
 import sys
+import time
 from pathlib import Path
 
 from legal_pipeline import CFG, ROOT, Retriever, load_corpus
@@ -47,6 +50,24 @@ def rank_metrics(gold: list[dict], rankings: list[list[str]]) -> dict[str, float
     return out
 
 
+def rank_all(retriever: Retriever, gold: list[dict]) -> list[list[str]]:
+    return [list(dict.fromkeys(c.article_id for c in retriever.search(g["question"])))
+            for g in gold]
+
+
+def ablation(full: Retriever, gold: list[dict]):
+    """Cùng corpus và model, chỉ bật/tắt từng bước."""
+    bm25, hybrid = copy.copy(full), copy.copy(full)
+    bm25.embeddings = bm25.reranker = hybrid.reranker = None
+    full.search(gold[0]["question"])        # lần gọi GPU đầu tiên chậm, không tính giờ
+    for name, r in (("BM25", bm25), ("Hybrid", hybrid), ("Hybrid + rerank", full)):
+        start = time.perf_counter()
+        rankings = rank_all(r, gold)
+        ms = (time.perf_counter() - start) * 1000 / len(gold)
+        print(f"  {name:<16}" + "  ".join(
+            f"{k}={v:.3f}" for k, v in rank_metrics(gold, rankings).items()) + f"  {ms:.0f} ms/câu")
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -55,6 +76,7 @@ def main(argv=None):
     ap.add_argument("--gold", type=Path, default=ROOT / "eval/gold.json")
     ap.add_argument("--results", type=Path, help="Chấm file kết quả có sẵn")
     ap.add_argument("--bm25-only", action="store_true")
+    ap.add_argument("--ablation", action="store_true", help="So sánh ba cấu hình tìm kiếm")
     ap.add_argument("--no-rerank", action="store_true")
     ap.add_argument("--include-expired", action="store_true")
     ap.add_argument("--embed-model", default=CFG["embed_model"])
@@ -74,10 +96,13 @@ def main(argv=None):
 
     retriever = Retriever(articles, {**CFG, "embed_model": args.embed_model},
                           args.bm25_only, not args.no_rerank)
-    rankings = []
-    for g in gold:
-        rankings.append(list(dict.fromkeys(c.article_id for c in retriever.search(g["question"]))))
-        lost = set(g["relevant_articles"]) - set(rankings[-1])
+    if args.ablation:
+        print(f"{len(gold)} câu trong {args.gold.name}")
+        ablation(retriever, gold)
+        return
+    rankings = rank_all(retriever, gold)
+    for g, ranking in zip(gold, rankings):
+        lost = set(g["relevant_articles"]) - set(ranking)
         if args.verbose and lost:
             print(f"  ✗ {g['question']}\n      sót: {'; '.join(sorted(lost))}")
     print(f"{len(gold)} câu | " + "  ".join(

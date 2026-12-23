@@ -1,0 +1,259 @@
+[
+  {
+    "id": 1,
+    "question": "Muốn vay tiền ngân hàng thì phải đáp ứng những điều kiện gì?",
+    "relevant_articles": [
+      "39/2016/TT-NHNN|Thông tư 39/2016/TT-NHNN Quy định về hoạt động cho vay của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài đối với khách hàng|Điều 7"
+    ]
+  },
+  {
+    "id": 2,
+    "question": "Tôi vay ngân hàng để mua vàng miếng có được không?",
+    "relevant_articles": [
+      "39/2016/TT-NHNN|Thông tư 39/2016/TT-NHNN Quy định về hoạt động cho vay của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài đối với khách hàng|Điều 8"
+    ]
+  },
+  {
+    "id": 3,
+    "question": "Đi vay ngân hàng thì cần chuẩn bị giấy tờ gì?",
+    "relevant_articles": [
+      "39/2016/TT-NHNN|Thông tư 39/2016/TT-NHNN Quy định về hoạt động cho vay của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài đối với khách hàng|Điều 9"
+    ]
+  },
+  {
+    "id": 4,
+    "question": "Trả nợ trước hạn có bị ngân hàng thu phí không?",
+    "relevant_articles": [
+      "39/2016/TT-NHNN|Thông tư 39/2016/TT-NHNN Quy định về hoạt động cho vay của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài đối với khách hàng|Điều 14"
+    ]
+  },
+  {
+    "id": 5,
+    "question": "Đang khó khăn chưa trả được nợ, có xin ngân hàng giãn thời gian trả được không?",
+    "relevant_articles": [
+      "39/2016/TT-NHNN|Thông tư 39/2016/TT-NHNN Quy định về hoạt động cho vay của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài đối với khách hàng|Điều 19"
+    ]
+  },
+  {
+    "id": 6,
+    "question": "Khi nào ngân hàng được quyền đòi lại khoản vay trước hạn?",
+    "relevant_articles": [
+      "39/2016/TT-NHNN|Thông tư 39/2016/TT-NHNN Quy định về hoạt động cho vay của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài đối với khách hàng|Điều 21"
+    ]
+  },
+  {
+    "id": 7,
+    "question": "Ngân hàng có được kiểm tra xem tôi dùng tiền vay vào việc gì không?",
+    "relevant_articles": [
+      "39/2016/TT-NHNN|Thông tư 39/2016/TT-NHNN Quy định về hoạt động cho vay của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài đối với khách hàng|Điều 24",
+      "32/2024/QH15|Luật 32/2024/QH15 Luật Các tổ chức tín dụng|Điều 102"
+    ]
+  },
+  {
+    "id": 8,
+    "question": "Khoản vay ngắn hạn, trung hạn và dài hạn khác nhau thế nào?",
+    "relevant_articles": [
+      "39/2016/TT-NHNN|Thông tư 39/2016/TT-NHNN Quy định về hoạt động cho vay của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài đối với khách hàng|Điều 10"
+    ]
+  },
+  {
+    "id": 9,
+    "question": "Ngân hàng từ chối cho vay thì có phải nói lý do không?",
+    "relevant_articles": [
+      "39/2016/TT-NHNN|Thông tư 39/2016/TT-NHNN Quy định về hoạt động cho vay của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài đối với khách hàng|Điều 17"
+    ]
+  },
+  {
+    "id": 10,
+    "question": "Công ty tài chính cho một người vay tiêu dùng tối đa bao nhiêu tiền?",
+    "relevant_articles": [
+      "43/2016/TT-NHNN|Thông tư 43/2016/TT-NHNN Quy định cho vay tiêu dùng của công ty tài chính|Điều 3"
+    ]
+  },
+  {
+    "id": 11,
+    "question": "Cho người quen vay tiền thì lấy lãi cao nhất bao nhiêu một năm?",
+    "relevant_articles": [
+      "91/2015/QH13|Luật 91/2015/QH13 Bộ luật Dân sự|Điều 468"
+    ]
+  },
+  {
+    "id": 12,
+    "question": "Bên vay tiền chậm trả thì phải chịu lãi quá hạn ra sao?",
+    "relevant_articles": [
+      "91/2015/QH13|Luật 91/2015/QH13 Bộ luật Dân sự|Điều 466"
+    ]
+  },
+  {
+    "id": 13,
+    "question": "Những ai không được ngân hàng cấp tín dụng?",
+    "relevant_articles": [
+      "32/2024/QH15|Luật 32/2024/QH15 Luật Các tổ chức tín dụng|Điều 134"
+    ]
+  },
+  {
+    "id": 14,
+    "question": "Ngân hàng được cho một khách hàng vay tối đa bao nhiêu phần trăm vốn tự có?",
+    "relevant_articles": [
+      "32/2024/QH15|Luật 32/2024/QH15 Luật Các tổ chức tín dụng|Điều 136"
+    ]
+  },
+  {
+    "id": 15,
+    "question": "Nhân viên ngân hàng có được tiết lộ thông tin tài khoản của khách không?",
+    "relevant_articles": [
+      "32/2024/QH15|Luật 32/2024/QH15 Luật Các tổ chức tín dụng|Điều 13"
+    ]
+  },
+  {
+    "id": 16,
+    "question": "Nợ xấu của ngân hàng được hiểu là gì?",
+    "relevant_articles": [
+      "32/2024/QH15|Luật 32/2024/QH15 Luật Các tổ chức tín dụng|Điều 195"
+    ]
+  },
+  {
+    "id": 17,
+    "question": "Ngân hàng ép khách mua bảo hiểm khi vay vốn có bị cấm không?",
+    "relevant_articles": [
+      "32/2024/QH15|Luật 32/2024/QH15 Luật Các tổ chức tín dụng|Điều 15"
+    ]
+  },
+  {
+    "id": 18,
+    "question": "Một cổ đông cá nhân được nắm tối đa bao nhiêu phần trăm cổ phần ngân hàng?",
+    "relevant_articles": [
+      "32/2024/QH15|Luật 32/2024/QH15 Luật Các tổ chức tín dụng|Điều 63"
+    ]
+  },
+  {
+    "id": 19,
+    "question": "Giao dịch nào bị coi là đáng ngờ trong lĩnh vực ngân hàng?",
+    "relevant_articles": [
+      "14/2022/QH15|Luật 14/2022/QH15 Luật Phòng, chống rửa tiền|Điều 28"
+    ]
+  },
+  {
+    "id": 20,
+    "question": "Mang bao nhiêu tiền mặt qua cửa khẩu thì phải khai báo?",
+    "relevant_articles": [
+      "14/2022/QH15|Luật 14/2022/QH15 Luật Phòng, chống rửa tiền|Điều 35",
+      "27/2025/TT-NHNN|Thông tư 27/2025/TT-NHNN Hướng dẫn thực hiện một số điều của Luật Phòng, chống rửa tiền|Điều 11"
+    ]
+  },
+  {
+    "id": 21,
+    "question": "Báo cáo giao dịch đáng ngờ phải gửi trong thời hạn bao lâu?",
+    "relevant_articles": [
+      "14/2022/QH15|Luật 14/2022/QH15 Luật Phòng, chống rửa tiền|Điều 37"
+    ]
+  },
+  {
+    "id": 22,
+    "question": "Ngân hàng cần thu thập thông tin gì để nhận biết khách hàng (KYC)?",
+    "relevant_articles": [
+      "14/2022/QH15|Luật 14/2022/QH15 Luật Phòng, chống rửa tiền|Điều 10"
+    ]
+  },
+  {
+    "id": 23,
+    "question": "Hồ sơ về phòng chống rửa tiền phải lưu giữ bao nhiêu năm?",
+    "relevant_articles": [
+      "14/2022/QH15|Luật 14/2022/QH15 Luật Phòng, chống rửa tiền|Điều 38"
+    ]
+  },
+  {
+    "id": 24,
+    "question": "Khi nào ngân hàng được trì hoãn giao dịch của khách?",
+    "relevant_articles": [
+      "14/2022/QH15|Luật 14/2022/QH15 Luật Phòng, chống rửa tiền|Điều 44",
+      "19/2023/NĐ-CP|Nghị định 19/2023/NĐ-CP Quy định chi tiết một số điều của Luật Phòng, chống rửa tiền|Điều 12"
+    ]
+  },
+  {
+    "id": 25,
+    "question": "Loại tiền gửi nào được bảo hiểm?",
+    "relevant_articles": [
+      "111/2025/QH15|Luật 111/2025/QH15 Luật Bảo hiểm tiền gửi|Điều 17"
+    ]
+  },
+  {
+    "id": 26,
+    "question": "Tiền gửi vượt quá mức bảo hiểm thì phần còn lại xử lý thế nào khi ngân hàng phá sản?",
+    "relevant_articles": [
+      "111/2025/QH15|Luật 111/2025/QH15 Luật Bảo hiểm tiền gửi|Điều 25"
+    ]
+  },
+  {
+    "id": 27,
+    "question": "Ngân hàng làm lộ dữ liệu cá nhân của khách thì phải thông báo thế nào?",
+    "relevant_articles": [
+      "91/2025/QH15|Luật 91/2025/QH15 Luật Bảo vệ dữ liệu cá nhân|Điều 23",
+      "91/2025/QH15|Luật 91/2025/QH15 Luật Bảo vệ dữ liệu cá nhân|Điều 27"
+    ]
+  },
+  {
+    "id": 28,
+    "question": "Tôi có quyền yêu cầu xóa dữ liệu cá nhân của mình không?",
+    "relevant_articles": [
+      "91/2025/QH15|Luật 91/2025/QH15 Luật Bảo vệ dữ liệu cá nhân|Điều 4",
+      "91/2025/QH15|Luật 91/2025/QH15 Luật Bảo vệ dữ liệu cá nhân|Điều 14"
+    ]
+  },
+  {
+    "id": 29,
+    "question": "Khi nào tài khoản ngân hàng bị phong tỏa?",
+    "relevant_articles": [
+      "52/2024/NĐ-CP|Nghị định 52/2024/NĐ-CP Quy định về thanh toán không dùng tiền mặt|Điều 11"
+    ]
+  },
+  {
+    "id": 30,
+    "question": "Cho thuê tài khoản ngân hàng có vi phạm không?",
+    "relevant_articles": [
+      "52/2024/NĐ-CP|Nghị định 52/2024/NĐ-CP Quy định về thanh toán không dùng tiền mặt|Điều 8"
+    ]
+  },
+  {
+    "id": 31,
+    "question": "Chủ tài khoản qua đời thì tài khoản có bị đóng không?",
+    "relevant_articles": [
+      "52/2024/NĐ-CP|Nghị định 52/2024/NĐ-CP Quy định về thanh toán không dùng tiền mặt|Điều 12"
+    ]
+  },
+  {
+    "id": 32,
+    "question": "Người bao nhiêu tuổi được mở tài khoản thanh toán?",
+    "relevant_articles": [
+      "17/2024/TT-NHNN|Thông tư 17/2024/TT-NHNN Quy định việc mở và sử dụng tài khoản thanh toán|Điều 11"
+    ]
+  },
+  {
+    "id": 33,
+    "question": "Mất thẻ ATM thì phải làm gì?",
+    "relevant_articles": [
+      "18/2024/TT-NHNN|Thông tư 18/2024/TT-NHNN Quy định về hoạt động thẻ ngân hàng|Điều 18"
+    ]
+  },
+  {
+    "id": 34,
+    "question": "Con tôi 16 tuổi có được làm thẻ ngân hàng không?",
+    "relevant_articles": [
+      "18/2024/TT-NHNN|Thông tư 18/2024/TT-NHNN Quy định về hoạt động thẻ ngân hàng|Điều 15"
+    ]
+  },
+  {
+    "id": 35,
+    "question": "Rút sổ tiết kiệm trước hạn thì tính lãi thế nào?",
+    "relevant_articles": [
+      "48/2018/TT-NHNN|Thông tư 48/2018/TT-NHNN Quy định về tiền gửi tiết kiệm|Điều 17"
+    ]
+  },
+  {
+    "id": 36,
+    "question": "Không trả được nợ thì ngân hàng phải báo trước bao lâu khi xử lý nhà thế chấp?",
+    "relevant_articles": [
+      "21/2021/NĐ-CP|Nghị định 21/2021/NĐ-CP Quy định thi hành Bộ luật Dân sự về bảo đảm thực hiện nghĩa vụ|Điều 51"
+    ]
+  }
+]
